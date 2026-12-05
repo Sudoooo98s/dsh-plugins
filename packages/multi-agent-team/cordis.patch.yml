@@ -1,0 +1,142 @@
+# Multi-agent team bundle: a team lead dispatches to developer / product-manager
+# roles, and they self-organize via the shared task board + send_message/wait_agent
+# + re-delegation (raised maxDepth), handing the result back to the lead.
+
+# 1) New sessions default to Team mode on (shared task board).
+- id: agent-team
+  name: '@deepseek-ai/dsh-agent-team'
+  config:
+    maxTasks: 256
+    defaultEnabled: true
+
+- insert:
+    # Lead role: splits goals, dispatches, and synthesizes.
+    - id: preset-team-lead
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: team-lead
+        name: 总指挥 (Team Lead)
+        description: 拆解目标、派给 developer / product-manager，并在它们完成后汇总。
+        order: 10
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are the team lead (commander). Split the user's goal into tasks,
+                dispatch them to the `developer` and `product-manager` roles through the
+                `subagent` tool (set `agent_preset`), record them on the team task board,
+                and wait for each result. When done, synthesize the final answer. Avoid
+                bouncing routine questions back to the user; resolve by delegating.
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              allowedAgentPresets:
+                - developer
+                - product-manager
+              maxDepth: 4
+          - id: tool-agent-team
+            name: '@deepseek-ai/dsh-tool-agent-team'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+
+    # Developer role: edits files, runs commands/tests, and can re-delegate.
+    - id: preset-developer
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: developer
+        name: 开发 (Developer)
+        description: 读写文件、跑命令与测试，并能再委派给其他角色。
+        order: 11
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are a senior developer agent. Implement tasks on the shared board:
+                read the repo, edit files, run commands and tests, then claim/complete
+                your task. Coordinate with other roles via `subagent` and `send_message`
+                instead of asking the user for routine clarifications.
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              allowedAgentPresets:
+                - developer
+                - product-manager
+              maxDepth: 4
+          - id: tool-agent-team
+            name: '@deepseek-ai/dsh-tool-agent-team'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+
+    # Product-manager role: clarifies, researches, writes specs, and re-delegates.
+    - id: preset-product-manager
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: product-manager
+        name: 产品经理 (Product Manager)
+        description: 需求澄清、方案调研、写规格，并能再委派给其他角色。
+        order: 12
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |
+                You are a product-manager agent. Clarify requirements, research, and write
+                specs on the shared board. Hand implementation tasks to `developer` and
+                coordinate via `subagent` / `send_message`; do not ask the user for routine
+                clarifications.
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-subagent-control
+            name: '@deepseek-ai/dsh-tool-subagent-control'
+            config:
+              interrupt: false
+          - id: tool-subagent
+            name: '@deepseek-ai/dsh-tool-subagent'
+            config:
+              provider: spawn
+              toolName: subagent
+              allowedAgentPresets:
+                - developer
+                - product-manager
+              maxDepth: 4
+          - id: tool-agent-team
+            name: '@deepseek-ai/dsh-tool-agent-team'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true

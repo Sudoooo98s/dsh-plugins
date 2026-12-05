@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Multi-agent team presets",
+    "description": "Three role presets for DeepSeek Harness: a team lead dispatches tasks to developer and product-manager agents, which coordinate on the shared task board and re-delegate until the work is done."
+  }
+}

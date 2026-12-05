@@ -1,0 +1,5 @@
+# DeepSeek Harness 插件源码
+# 该文件仅用于管理 .gitignore 需要忽略的内容；插件包内已分别声明 LICENSE。
+.DS_Store
+*.log
+node_modules/
