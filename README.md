@@ -10,7 +10,21 @@
 
 ## 安装
 
-每个插件都可**本地目录安装**：在 DeepSeek Harness 的插件管理器中执行 `install_bundle`，`target` 填对应插件目录的绝对路径。详见各插件 README。
+每个插件都是 DeepSeek Harness bundle，装法都一样：
+
+1. 打开 DeepSeek Harness 侧边栏的 **插件** 页 → 点 **添加插件**。
+2. 在输入框填「安装地址」（三选一）：
+   - **GitHub 直装**（monorepo 子目录）：`https://github.com/Sudoooo98s/dsh-plugins.git#path:packages/<插件目录名>`
+   - **本地目录**：先 `git clone` 本仓库，再把 `<克隆目录>/packages/<插件目录名>` 的绝对路径填进去
+   - **npm 包名**：插件发布到 npm 后直接填包名
+
+例如安装「多智能体团队」：
+
+```
+https://github.com/Sudoooo98s/dsh-plugins.git#path:packages/multi-agent-team
+```
+
+各插件的完整说明见其自身 README。
 
 ## License
 

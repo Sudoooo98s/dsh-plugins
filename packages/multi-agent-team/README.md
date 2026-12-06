@@ -14,28 +14,46 @@
 
 ## 安装
 
-### 方式一：本地目录（推荐，无需发布）
+前置条件：使用支持插件管理的 DeepSeek Harness 客户端（侧边栏有「插件」页）。
+
+1. 打开侧边栏的 **插件** 页。
+2. 点右上角的 **添加插件** 按钮。
+3. 在输入框里填入下面**任意一种**「安装地址」，然后点 **安装**。
+
+### 方式一：GitHub 直装（推荐，免克隆）
+
+把仓库地址加一个子目录参数，直接填进输入框：
+
+```
+https://github.com/Sudoooo98s/dsh-plugins.git#path:packages/multi-agent-team
+```
+
+（`#path:` 后面是本插件在 monorepo 里的子目录。若你在中国大陆，安装失败时可点「改用大陆镜像」重试。）
+
+### 方式二：本地目录（离线、二次开发用）
+
+先在终端克隆仓库：
 
 ```bash
 git clone https://github.com/Sudoooo98s/dsh-plugins.git
 ```
 
-然后在 DeepSeek Harness 中，插件管理器执行 `install_bundle`，`target` 填：
+然后在「添加插件」输入框里填**本插件目录的绝对路径**，例如：
 
 ```
-<克隆目录>/packages/multi-agent-team
+/Users/你/.../dsh-plugins/packages/multi-agent-team
 ```
 
-（即本插件的目录绝对路径。）
-
-### 方式二：npm 打包
+### 方式三：npm 打包后安装
 
 ```bash
 cd packages/multi-agent-team
 npm pack
 ```
 
-得到 `dsh-plugins-multi-agent-team-1.0.0.tgz` 后，通过插件管理器安装该 tgz 所在目录。
+得到 `dsh-plugins-multi-agent-team-1.0.0.tgz` 后，在「添加插件」输入框里填这个 `.tgz` 文件的绝对路径（或本地路径）。
+
+> 说明：本插件目前**未发布到 npm**，所以还不能只填一个包名；上面三种方式均无需 npm 发布。
 
 ## 使用
 
